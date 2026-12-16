@@ -1,0 +1,37 @@
+# 拳王争霸赛 · 开场动画系统
+
+两个网页：
+- **/stage**：电脑接 HDMI 大荧幕，全屏播放 9 秒开场动画，停在 VS 画面。
+- **/host**：主持人的手机。选比赛、拍照/上传选手照片、选左右、按开始。
+
+照片只存在服务器内存里（不写磁盘）；服务重启、休眠或点「清除所有照片」就没有了。
+
+## 部署到 Render（新建一个独立服务，不会碰你的 tap rush）
+
+1. 在 GitHub 新建一个**新的** private 仓库（例如 `boxing-arena`），把本文件夹里的所有文件上传进去（网页上 Add file → Upload files 即可）。
+2. Render → **New +** → **Web Service** → 选这个新仓库。
+   - Name：`boxing-arena`（随意，不要和 tap rush 同名）
+   - Runtime：Node　Build Command：留空或 `npm install`　Start Command：`npm start`
+   - Instance Type：Free
+3. 在 **Environment** 里加一个变量：`EVENT_PIN` = 你自己定的口令（例如 `5201`）。主持人页和舞台页都要输入它。
+4. 部署完成后得到地址，例如 `https://boxing-arena.onrender.com`。
+
+> Free 服务闲置 15 分钟会休眠，再次打开要等约 1 分钟启动。活动前 15 分钟请先打开 /stage 和 /host，之后两个页面会自动保持连接。
+
+## 现场流程
+
+1. 电脑连主持人（或另一台手机）的热点 → 浏览器打开 `https://你的地址/stage?pin=口令` → 点 **进入舞台**（会全屏并开启声音）。第一次需要下载约 50MB 的抠图模型，进入页面时就会开始，请提前打开。
+2. 把电脑的声音输出切到 HDMI。
+3. 主持人手机打开 `https://你的地址/host` → 输入口令。
+4. 在 ② 里给 4 位选手拍照/选照片（每人只传一次）。卡片显示「就绪 ✓」就可以用了。
+5. ① 选比赛（半决赛 1/2、铜牌赛、金牌赛），③ 选左右（半决赛已自动配好 1v2、3v4；铜牌/金牌赛自己点），按 **▶ 开始对决**。
+6. 动画播完停在 VS 画面。**↻ 重播**、**⏹ 回待机**、**🔊 测试音效** 在下方。
+7. 活动结束：点 **🗑 清除所有照片**。
+
+电脑键盘备用：`F` 全屏　`空格` 重播　`D` 无需照片的演示　`Esc` 回待机　`T` 测试音效。
+
+## 说明
+- 音效全部用程序合成（离线也能响）。想换成现成的音效：放一段 9 秒的 `public/sfx/soundtrack.mp3`。
+- 抠图在舞台电脑的浏览器里完成，用的是 imgly background-removal（开源），模型从其官方 CDN 下载。若下载失败，会自动改用「椭圆裁切」，仍可使用。
+- 本地试跑：`EVENT_PIN=1234 node server.js`，然后打开 http://localhost:3000/stage?pin=1234 。
+- 字体 Anton 使用 SIL OFL 授权（见 public/fonts/Anton-OFL.txt）。

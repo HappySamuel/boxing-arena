@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boxing Arena · Stage</title>
+<style>
+  @font-face { font-family: Anton; src: url(/fonts/anton.woff2) format('woff2'); font-display: block; }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+  #gate { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    background: radial-gradient(ellipse at center, #14204a 0%, #05070f 70%); color: #e8ecf6; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; cursor: default; z-index: 5; text-align: center; padding: 24px; }
+  #gate h1 { font: 400 64px Anton, Impact, sans-serif; letter-spacing: 4px; margin: 0; color: #ffd75e; text-shadow: 0 4px 0 #7a4a00; }
+  #gate .row { font-size: 20px; opacity: .92; }
+  #gate .ok { color: #6df09a; } #gate .wait { color: #ffd75e; } #gate .bad { color: #ff7a7a; }
+  #go { font-size: 26px; padding: 16px 38px; border-radius: 14px; border: 0; background: linear-gradient(#ffd75e, #f0a400); color: #3a2400; font-weight: 800; cursor: pointer; margin-top: 8px; }
+  #go:disabled { opacity: .5; cursor: wait; }
+  #gate small { opacity: .6; font-size: 15px; line-height: 1.7; }
+  #dot { position: fixed; right: 10px; bottom: 10px; width: 9px; height: 9px; border-radius: 50%; background: #444; opacity: .18; z-index: 3; }
+  #dot.on { background: #4dff88; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="dot"></div>
+<div id="gate">
+  <h1>BOXING ARENA</h1>
+  <div class="row" id="s-conn">连接服务器…</div>
+  <div class="row" id="s-model">抠图模型：等待中</div>
+  <div class="row" id="s-photos">选手照片：0 / 4</div>
+  <button id="go">▶ 进入舞台（全屏 + 开启声音）</button>
+  <small>进入后：F 全屏 · 空格 重播 · D 演示（无需照片） · Esc 回到待机 · T 测试音效<br>HDMI 接大荧幕后，记得把电脑的声音输出切到 HDMI。</small>
+</div>
+<script type="module" src="/stage.js"></script>
+</body>
+</html>
