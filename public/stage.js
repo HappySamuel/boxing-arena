@@ -86,7 +86,7 @@ function updateGate(c) {
   set('s-conn', connected ? '服务器：已连接 ✓' : (connected === false ? '服务器：连接中断，正在重连…（口令不对？）' : '服务器：连接中…'), connected ? 'ok' : (connected === false ? 'bad' : 'wait'));
   const ms = { idle: ['抠图模型：等待中', 'wait'], loading: ['抠图模型：下载中…（首次约 50MB，请稍候）', 'wait'], ready: ['抠图模型：就绪 ✓', 'ok'], failed: ['抠图模型：下载失败（会改用椭圆裁切，仍可使用）', 'bad'] }[modelState];
   set('s-model', ms[0], ms[1]);
-  set('s-photos', `选手照片：${Object.keys(heads).length} / 4 已处理${queue.length || busy ? '（处理中…）' : ''}`, Object.keys(heads).length ? 'ok' : 'wait');
+  set('s-photos', `选手照片：${Object.keys(heads).length} 位已处理${queue.length || busy ? '（处理中…）' : ''}`, Object.keys(heads).length ? 'ok' : 'wait');
 }
 
 // ---------- 进入舞台 ----------
@@ -102,7 +102,7 @@ addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === 'f') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
   else if (k === ' ' && entered) { e.preventDefault(); lastStart ? play(...lastStart) : play('semi', '1', '2'); }
-  else if (k === 'd' && entered) { const order = ['semi', 'bronze', 'gold']; const i = (order.indexOf(state.title) + 1) % 3; play(order[state.mode === 'idle' ? 0 : i], '1', '2'); }
+  else if (k === 'd' && entered) { const order = ['quarter', 'semi', 'bronze', 'gold']; const i = (order.indexOf(state.title) + 1) % 4; play(order[state.mode === 'idle' ? 0 : i], '1', '2'); }
   else if (k === 'escape') standby();
   else if (k === 't' && sfx.ac) sfx.playTest();
 });

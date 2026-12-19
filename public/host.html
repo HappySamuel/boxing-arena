@@ -30,7 +30,8 @@
   .btns button { padding:9px 0; border-radius:9px; border:1px solid var(--line); background:#1d2749; color:var(--txt); font-size:13px; }
   .row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
   .row b { width:96px; font-size:14px; flex:none; }
-  .pick { display:flex; gap:6px; flex:1; }
+  .pick { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .pick.n8 button { flex:0 0 calc(25% - 5px); }
   .pick button { flex:1; padding:0; height:52px; border-radius:10px; border:2px solid var(--line); background:var(--card) center/cover no-repeat; color:var(--txt); font-size:12px; font-weight:700; position:relative; overflow:hidden; }
   .pick button span { position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.62); padding:2px 0; font-size:11px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .pick.l button.on { border-color:var(--red); box-shadow:0 0 0 2px rgba(255,77,87,.35); }
@@ -59,10 +60,13 @@
 </header>
 <div class="warn" id="warn">电脑上的舞台页还没连上。请在电脑浏览器打开 <b id="stageUrl"></b>，点「进入舞台」。</div>
 
+<h2>参赛人数</h2>
+<div class="seg" id="nseg"><button data-n="4">4 人<small>半决赛 → 铜牌 / 金牌</small></button><button data-n="8">8 人<small>八强 → 半决赛 → 铜牌 / 金牌</small></button></div>
+
 <h2>① 选择比赛</h2>
 <div class="seg" id="seg"></div>
 
-<h2>② 选手照片（拍照或相册；只需上传一次，4 场都能用）</h2>
+<h2 id="h-photo">② 选手照片（拍照或相册；只需上传一次，之后每场都能用）</h2>
 <div class="grid" id="cards"></div>
 
 <h2>③ 谁打谁</h2>
@@ -80,18 +84,32 @@
 
 <script>
 const $ = s => document.querySelector(s);
-const MATCHES = [
+const MATCHES4 = [
   { key: 'semi1', title: 'semi', name: '半决赛 1', sub: 'SEMI-FINAL', l: '1', r: '2' },
   { key: 'semi2', title: 'semi', name: '半决赛 2', sub: 'SEMI-FINAL', l: '3', r: '4' },
   { key: 'bronze', title: 'bronze', name: '铜牌赛', sub: 'BRONZE-MEDAL MATCH', l: null, r: null },
   { key: 'gold', title: 'gold', name: '金牌赛', sub: 'GOLD-MEDAL MATCH', l: null, r: null },
 ];
+const MATCHES8 = [
+  { key: 'qf1', title: 'quarter', name: '八强赛 1', sub: 'QUARTER-FINAL', l: '1', r: '2' },
+  { key: 'qf2', title: 'quarter', name: '八强赛 2', sub: 'QUARTER-FINAL', l: '3', r: '4' },
+  { key: 'qf3', title: 'quarter', name: '八强赛 3', sub: 'QUARTER-FINAL', l: '5', r: '6' },
+  { key: 'qf4', title: 'quarter', name: '八强赛 4', sub: 'QUARTER-FINAL', l: '7', r: '8' },
+  { key: 'sf1', title: 'semi', name: '半决赛 1', sub: 'SEMI-FINAL', l: null, r: null },
+  { key: 'sf2', title: 'semi', name: '半决赛 2', sub: 'SEMI-FINAL', l: null, r: null },
+  { key: 'bronze', title: 'bronze', name: '铜牌赛', sub: 'BRONZE-MEDAL MATCH', l: null, r: null },
+  { key: 'gold', title: 'gold', name: '金牌赛', sub: 'GOLD-MEDAL MATCH', l: null, r: null },
+];
+let N = +(localStorage.getItem('arena_n') || 4) === 8 ? 8 : 4;
+const matches = () => (N === 8 ? MATCHES8 : MATCHES4);
+const findMatch = k => matches().find(x => x.key === k) || matches()[0];
 let PIN = localStorage.getItem('arena_pin') || '';
 let status = { stages: 0, ready: {}, playing: false, model: 'idle', photos: {} };
 const photos = {};   // id -> { data, rev }
 const names = JSON.parse(localStorage.getItem('arena_names') || '{}');
 const sel = JSON.parse(sessionStorage.getItem('arena_sel') || 'null') || { match: 'semi1', l: '1', r: '2' };
-const IDS = ['1', '2', '3', '4'];
+const ALL = ['1', '2', '3', '4', '5', '6', '7', '8'];
+const ids = () => ALL.slice(0, N);
 const uploading = {};
 
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 2200); }
@@ -120,9 +138,9 @@ setInterval(() => fetch('/api/ping').catch(() => {}), 60000);
 
 // ---------- 渲染 ----------
 function renderSeg() {
-  $('#seg').innerHTML = MATCHES.map(m => `<button data-k="${m.key}" class="${sel.match === m.key ? 'on' : ''}">${m.name}<small>${m.sub}</small></button>`).join('');
+  $('#seg').innerHTML = matches().map(m => `<button data-k="${m.key}" class="${sel.match === m.key ? 'on' : ''}">${m.name}<small>${m.sub}</small></button>`).join('');
   $('#seg').querySelectorAll('button').forEach(b => b.onclick = () => {
-    const m = MATCHES.find(x => x.key === b.dataset.k); sel.match = m.key;
+    const m = findMatch(b.dataset.k); sel.match = m.key;
     if (m.l) { sel.l = m.l; sel.r = m.r; }
     save(); renderSeg(); renderPick();
   });
@@ -138,8 +156,8 @@ function cardState(id) {
 }
 function renderCards() {
   const el = $('#cards');
-  if (!el.children.length) {
-    el.innerHTML = IDS.map(id => `<div class="card" data-id="${id}">
+  if (el.children.length !== N) {
+    el.innerHTML = ids().map(id => `<div class="card" data-id="${id}">
       <div class="thumb" id="th${id}">＋</div>
       <input class="name" data-id="${id}" maxlength="10" placeholder="选手${id}（仅主持人可见）">
       <div class="st" id="st${id}"></div>
@@ -148,16 +166,16 @@ function renderCards() {
     </div>`).join('');
     el.querySelectorAll('input.name').forEach(i => { i.value = names[i.dataset.id] || ''; i.oninput = () => { names[i.dataset.id] = i.value; localStorage.setItem('arena_names', JSON.stringify(names)); renderPick(); }; });
     el.querySelectorAll('button[data-act]').forEach(b => b.onclick = () => $('#' + (b.dataset.act === 'cam' ? 'cam' : 'gal') + b.dataset.id).click());
-    IDS.forEach(id => ['cam', 'gal'].forEach(k => $('#' + k + id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(id, f); }));
+    ids().forEach(id => ['cam', 'gal'].forEach(k => $('#' + k + id).onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) upload(id, f); }));
   }
-  IDS.forEach(id => {
+  ids().forEach(id => {
     const th = $('#th' + id), p = photos[id];
     th.style.backgroundImage = p ? `url(${p.data})` : ''; th.textContent = p ? '' : '＋';
     const [txt, cls] = cardState(id); const st = $('#st' + id); st.textContent = txt; st.className = 'st ' + cls;
   });
 }
 function pickBtns(side) {
-  return IDS.map(id => { const p = photos[id]; return `<button data-id="${id}" class="${sel[side] === id ? 'on' : ''}" style="${p ? `background-image:url(${p.data})` : ''}">${p ? '' : id}<span>${nm(id)}</span></button>`; }).join('');
+  return ids().map(id => { const p = photos[id]; return `<button data-id="${id}" class="${sel[side] === id ? 'on' : ''}" style="${p ? `background-image:url(${p.data})` : ''}">${p ? '' : id}<span>${nm(id)}</span></button>`; }).join('');
 }
 function renderPick() {
   [['l', '#pickL'], ['r', '#pickR']].forEach(([side, q]) => {
@@ -168,7 +186,7 @@ function renderPick() {
       sel[side] = b.dataset.id; save(); renderPick();
     });
   });
-  const m = MATCHES.find(x => x.key === sel.match), ok = sel.l && sel.r && sel.l !== sel.r;
+  const m = findMatch(sel.match), ok = sel.l && sel.r && sel.l !== sel.r;
   const st = $('#start'); st.disabled = !ok || !status.stages;
   $('#startSub').textContent = ok ? `${m.sub}　${nm(sel.l)}  VS  ${nm(sel.r)}` : '先在上面选好左、右两位选手';
 }
@@ -198,19 +216,31 @@ async function upload(id, file) {
 
 // ---------- 动作 ----------
 $('#start').onclick = async () => {
-  const m = MATCHES.find(x => x.key === sel.match);
+  const m = findMatch(sel.match);
   const notReady = [sel.l, sel.r].filter(id => !(photos[id] && status.ready[id] && status.ready[id].rev === photos[id].rev));
   if (notReady.length && !confirm(`${notReady.map(nm).join('、')} 的照片还没处理好（或没有照片），会先用卡通头代替。仍然开始？`)) return;
   const r = await api('/api/start', { title: m.title, left: sel.l, right: sel.r });
   toast(r.stages ? '开始！' : '舞台没连上');
 };
-$('#replay').onclick = async () => { const m = MATCHES.find(x => x.key === sel.match); await api('/api/start', { title: m.title, left: sel.l, right: sel.r }); toast('重播'); };
+$('#replay').onclick = async () => { const m = findMatch(sel.match); await api('/api/start', { title: m.title, left: sel.l, right: sel.r }); toast('重播'); };
 $('#idle').onclick = () => api('/api/stop').then(() => toast('舞台回到待机'));
 $('#test').onclick = () => api('/api/test').then(() => toast('已发送测试音效'));
 $('#wipe').onclick = async () => { if (confirm('确定清除服务器和舞台上的所有选手照片？')) { await api('/api/clear'); toast('已清除所有照片'); } };
 
+// ---------- 人数切换 ----------
+function applyN() {
+  $('#nseg').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n === N));
+  $('#pickL').classList.toggle('n8', N === 8); $('#pickR').classList.toggle('n8', N === 8);
+  $('#h-photo').textContent = `② 选手照片（${N} 位；拍照或相册，只需上传一次）`;
+  if (!matches().some(m => m.key === sel.match)) { const m = matches()[0]; sel.match = m.key; sel.l = m.l; sel.r = m.r; }
+  if (!ids().includes(sel.l)) sel.l = ids()[0];
+  if (!ids().includes(sel.r) || sel.r === sel.l) sel.r = ids().find(i => i !== sel.l);
+  save();
+}
+$('#nseg').querySelectorAll('button').forEach(b => b.onclick = () => { N = +b.dataset.n; localStorage.setItem('arena_n', N); applyN(); renderSeg(); renderCards(); renderPick(); });
+
 // ---------- 启动 ----------
-renderSeg(); renderCards(); renderPick(); renderStatus();
+applyN(); renderSeg(); renderCards(); renderPick(); renderStatus();
 (async () => { if (!PIN) return showLogin(); const r = await fetch('/api/auth', { headers: { 'x-pin': PIN } }); r.ok ? connect() : showLogin('口令不对'); })();
 </script>
 </body>

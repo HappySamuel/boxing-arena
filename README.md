@@ -35,3 +35,6 @@
 - 抠图在舞台电脑的浏览器里完成，用的是 imgly background-removal（开源），模型从其官方 CDN 下载。若下载失败，会自动改用「椭圆裁切」，仍可使用。
 - 本地试跑：`EVENT_PIN=1234 node server.js`，然后打开 http://localhost:3000/stage?pin=1234 。
 - 字体 Anton 使用 SIL OFL 授权（见 public/fonts/Anton-OFL.txt）。
+
+## 4 人 / 8 人模式
+主持人页顶部「参赛人数」可切换 4 人或 8 人。8 人模式多出 4 张照片卡（选手 5–8）和「八强赛 1–4（QUARTER-FINAL）」；半决赛、铜牌赛、金牌赛的左右选手由主持人手动选择。

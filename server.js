@@ -17,7 +17,7 @@ const MIME = {
 };
 
 // ---- 内存状态 ----
-const roster = { 1: null, 2: null, 3: null, 4: null };   // id -> { data, rev }
+const roster = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null, 7: null, 8: null };   // id -> { data, rev }
 const ready = {};                                          // id -> { rev, mode }  由舞台回报
 let playing = false;
 let modelState = 'idle';
@@ -97,7 +97,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (p === '/api/start' && req.method === 'POST') {
         const b = await readBody(req);
-        const title = ['semi', 'bronze', 'gold'].includes(b.title) ? b.title : 'semi';
+        const title = ['quarter', 'semi', 'bronze', 'gold'].includes(b.title) ? b.title : 'semi';
         toStages('start', { title, left: String(b.left), right: String(b.right), nonce: Date.now() });
         return json(res, 200, { ok: true, stages: stages.size });
       }

@@ -14,7 +14,7 @@ const hash = (a, b = 0) => { let h = (Math.imul(a | 0, 374761393) + Math.imul(b 
 const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
-export const TITLES = { semi: 'SEMI-FINAL', bronze: 'BRONZE-MEDAL MATCH', gold: 'GOLD-MEDAL MATCH' };
+export const TITLES = { quarter: 'QUARTER-FINAL', semi: 'SEMI-FINAL', bronze: 'BRONZE-MEDAL MATCH', gold: 'GOLD-MEDAL MATCH' };
 export const BEATS = (() => { const a = []; let t = 6.0, gap = 0.78; while (t < 7.9) { a.push(t); t += gap; gap = Math.max(0.3, gap * 0.9); } return a; })();
 const DINGS = [8.0, 8.24, 8.48];
 
@@ -469,7 +469,7 @@ function star(ctx, x, y, r, rot = 0) {
 }
 function banner(ctx, t, title) {
   const text = TITLES[title] || TITLES.semi;
-  const pal = { semi: ['#f6f9fd', '#b3bfd2', '#6a778f', '#18202e'], bronze: ['#ffdcb0', '#dc8f4c', '#8e4c1c', '#2b1407'], gold: ['#fff8b8', '#f4c431', '#b47b06', '#3a2500'] }[title] || ['#f6f9fd', '#b3bfd2', '#6a778f', '#18202e'];
+  const pal = { quarter: ['#d9f6e6', '#58c98f', '#1f7a4e', '#06251a'], semi: ['#f6f9fd', '#b3bfd2', '#6a778f', '#18202e'], bronze: ['#ffdcb0', '#dc8f4c', '#8e4c1c', '#2b1407'], gold: ['#fff8b8', '#f4c431', '#b47b06', '#3a2500'] }[title] || ['#f6f9fd', '#b3bfd2', '#6a778f', '#18202e'];
   const k = t < 0.2 ? 0 : eBack((t - 0.2) / 0.55, 1.9);
   if (k <= 0.001) return;
   ctx.save();
