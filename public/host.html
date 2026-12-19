@@ -47,6 +47,11 @@
   #login { position:fixed; inset:0; background:var(--bg); display:none; flex-direction:column; align-items:center; justify-content:center; gap:14px; z-index:9; padding:24px; }
   #login input { font-size:28px; text-align:center; width:220px; padding:12px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--txt); letter-spacing:6px; }
   #login button { padding:13px 40px; border-radius:12px; border:0; background:var(--gold); color:#3a2400; font-weight:800; font-size:17px; }
+  .win { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .win button { height:96px; border-radius:14px; border:3px solid var(--line); background:var(--card) center/cover no-repeat; color:#fff; font-size:16px; font-weight:900; position:relative; overflow:hidden; }
+  .win button.l { border-color:var(--red); } .win button.r { border-color:var(--blue); }
+  .win button span { position:absolute; left:0; right:0; bottom:0; background:rgba(0,0,0,.7); padding:6px 4px; }
+  .win button:active { transform:scale(.97); }
   #toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); background:#000d; color:#fff; padding:10px 16px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .25s; pointer-events:none; max-width:86vw; text-align:center; }
   #toast.on { opacity:1; }
 </style>
@@ -74,6 +79,8 @@
 <div class="row"><b style="color:var(--blue)">🔵 右边（蓝）</b><div class="pick r" id="pickR"></div></div>
 
 <button id="start" disabled>▶ 开始对决<small id="startSub"></small></button>
+<h2>🏆 宣布胜者（VS 播完后点）</h2>
+<div class="win" id="winRow"></div>
 <div class="sub">
   <button id="replay">↻ 重播</button>
   <button id="idle">⏹ 回待机</button>
@@ -188,6 +195,11 @@ function renderPick() {
   });
   const m = findMatch(sel.match), ok = sel.l && sel.r && sel.l !== sel.r;
   const st = $('#start'); st.disabled = !ok || !status.stages;
+  $('#winRow').innerHTML = ['l', 'r'].map(sd => { const id = sel[sd], p = photos[id]; return `<button class="${sd}" data-side="${sd}" style="${p ? `background-image:url(${p.data})` : ''}"><span>🏆 ${nm(id)} 赢了</span></button>`; }).join('');
+  $('#winRow').querySelectorAll('button').forEach(b => b.onclick = async () => {
+    const r = await api('/api/winner', { side: b.dataset.side === 'l' ? 'left' : 'right' });
+    toast(r.stages ? '胜者：' + nm(sel[b.dataset.side]) : '舞台没连上');
+  });
   $('#startSub').textContent = ok ? `${m.sub}　${nm(sel.l)}  VS  ${nm(sel.r)}` : '先在上面选好左、右两位选手';
 }
 function renderStatus() {

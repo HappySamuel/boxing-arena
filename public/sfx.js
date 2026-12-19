@@ -183,6 +183,20 @@ export class Sfx {
     return T;
   }
 
+  playWin() {
+    if (!this.ac) return;
+    const T = this.ac.currentTime + 0.08;
+    this._begin();
+    this._timp(T, 0.9); this._crash(T, 1.6, 0.22);
+    [[0, 0.18], [0.2, 0.18], [0.4, 0.18]].forEach(([t, d]) => [67, 72, 76, 79].forEach(m => this._brass(T + t, d, m, 0.13)));
+    [72, 76, 79, 84].forEach(m => this._brass(T + 0.62, 1.1, m, 0.15));
+    [67, 71, 74, 79].forEach(m => this._brass(T + 1.7, 0.4, m, 0.12));
+    [72, 76, 79, 84, 88].forEach(m => this._brass(T + 2.15, 1.5, m, 0.15));
+    this._timp(T + 0.62, 0.8); this._timp(T + 2.15, 1.0);
+    this._bell(T + 0.62, 0.3); this._bell(T + 2.15, 0.3);
+    this._crowd(T, 4.2, 0.65, 0.4);
+  }
+
   playTest() {
     if (!this.ac) return;
     const T = this.ac.currentTime + 0.05;

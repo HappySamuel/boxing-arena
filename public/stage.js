@@ -1,4 +1,5 @@
 import { Sfx } from './sfx.js';
+import { drawWinner } from './winner.js';
 import { warmup, loadImage, cutout, headFromCutout, headFromPhoto, placeholderHead } from './heads.js';
 
 const q = new URLSearchParams(location.search);
@@ -30,7 +31,11 @@ function clock() {
 }
 function frame() {
   if (state.mode === 'idle') render(ctx, performance.now() / 1000, state);
-  else {
+  else if (state.win) {
+    const tw = (performance.now() - state.win.t0) / 1000;
+    render(ctx, 9.05 + tw, state);
+    drawWinner(ctx, tw, state.win.side === 'left' ? state.A : state.B, state.win.side);
+  } else {
     const t = clock();
     render(ctx, Math.max(0, t), state);
     if (playing && t >= 9) { playing = false; post('/api/stage/playing', { playing: false }); }
@@ -45,6 +50,11 @@ function play(title, left, right) {
   sfx.t0 = 0;
   if (sfx.ac) { sfx.t0 = sfx.playIntro(); }
   playing = true; post('/api/stage/playing', { playing: true });
+}
+function winner(side) {
+  if (state.mode !== 'play' || clock() < 8.4) return;
+  state.win = { side, t0: performance.now() };
+  if (sfx.ac) sfx.playWin();
 }
 function standby() { sfx.stop(); sfx.t0 = 0; state = { mode: 'idle', title: 'semi' }; if (playing) { playing = false; post('/api/stage/playing', { playing: false }); } }
 
@@ -76,6 +86,7 @@ function connect() {
   es.addEventListener('photo', e => { const d = JSON.parse(e.data); rev[d.id] = d.rev; delete heads[d.id]; enqueue(d); });
   es.addEventListener('clear', () => { for (const k of Object.keys(heads)) delete heads[k]; for (const k of Object.keys(rev)) delete rev[k]; queue.length = 0; updateGate(); });
   es.addEventListener('start', e => { const d = JSON.parse(e.data); if (!entered) return; play(d.title, d.left, d.right); });
+  es.addEventListener('winner', e => { if (entered) winner(JSON.parse(e.data).side); });
   es.addEventListener('stop', standby);
   es.addEventListener('test', () => sfx.ac && sfx.playTest());
   return es;
@@ -118,6 +129,7 @@ setInterval(() => fetch('/api/ping').catch(() => {}), 60000);
     const [a, b] = await Promise.all(['cutA', 'cutB'].map(async k => { if (!q.get(k)) return null; const im = await loadImage(q.get(k)); return headFromCutout((() => { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); return c; })()); }));
     const st = { mode: q.get('still') === 'idle' ? 'idle' : 'play', title: q.get('title') || 'semi', A: a || ph(1), B: b || ph(2) };
     window.__still = t => render(ctx, t, st);
+    window.__win = (tw, side) => { render(ctx, 9.05 + tw, st); drawWinner(ctx, tw, side === 'left' ? st.A : st.B, side); };
     window.__still(parseFloat(q.get('still')) || 0); window.__ready = true; $('gate').style.display = 'none'; return;
   }
   frame();

@@ -101,6 +101,12 @@ const server = http.createServer(async (req, res) => {
         toStages('start', { title, left: String(b.left), right: String(b.right), nonce: Date.now() });
         return json(res, 200, { ok: true, stages: stages.size });
       }
+      if (p === '/api/winner' && req.method === 'POST') {
+        const b = await readBody(req);
+        const side = b.side === 'right' ? 'right' : 'left';
+        toStages('winner', { side, nonce: Date.now() });
+        return json(res, 200, { ok: true, stages: stages.size });
+      }
       if (p === '/api/stop' && req.method === 'POST') { toStages('stop', {}); return json(res, 200, { ok: true }); }
       if (p === '/api/test' && req.method === 'POST') { toStages('test', {}); return json(res, 200, { ok: true }); }
       if (p === '/api/stage/ready' && req.method === 'POST') {
