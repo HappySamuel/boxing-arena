@@ -2,8 +2,8 @@ import { Sfx } from './sfx.js';
 import { warmup, loadImage, cutout, headFromCutout, headFromPhoto, placeholderHead } from './heads.js';
 
 const q = new URLSearchParams(location.search);
-// ?v=gemini 使用 Gemini 版场地/人物；默认用 Claude 版
-const { initArena, render, W, H, TITLES } = await import(q.get('v') === 'gemini' ? './arena_gemini.js' : './arena.js');
+// 默认用 Gemini 版场地/人物；?v=claude 切回 Claude 版
+const { initArena, render, W, H, TITLES } = await import(q.get('v') === 'claude' ? './arena.js' : './arena_gemini.js');
 const canvas = document.getElementById('c'), ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
 const sfx = new Sfx();
