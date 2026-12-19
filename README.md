@@ -41,7 +41,6 @@
 
 ## 两个设计版本
 舞台页默认使用 Gemini 版场地/人物（`public/arena_gemini.js`）；在地址后加 `&v=claude` 可切回 Claude 版（`public/arena.js`）。
-舞台页默认使用 Claude 版场地/人物；在地址后加 `&v=gemini` 使用 Gemini 版（`public/arena_gemini.js`），例如 `/stage?pin=口令&v=gemini`。
 
 ## 宣布胜者
 VS 定格后，主持人在手机页「🏆 宣布胜者」点其中一位：大荧幕出现「WINNER」+ 该选手的大头像、皇冠、彩带和欢呼音效，并保留本场标题。想重来可点「重播」，想回待机点「回待机」。
