@@ -3,7 +3,9 @@
 > **Boxing Arena** — 现场派对拳击对决游戏：手机选手拍照，大荧幕上 9 秒搞笑拳击开场（人脸换成真人），定格 VS，再宣布胜者。
 > A live party-game boxing intro: contestants' faces on cartoon boxers, a 9-second big-screen opening, VS freeze-frame, then a WINNER reveal.
 
-▶ **Trailer（10 秒，有声音）/ 预告片**：[boxing-arena-trailer.mp4](boxing-arena-trailer.mp4)（点开后点 View raw / 下载即可播放；由 Gemini 制作）
+https://github.com/user-attachments/assets/ed532505-c5cc-4558-acc2-a8faac8faa2d
+
+▶ **Trailer（10 秒，有声音）/ 预告片**，由 Gemini 制作 · 高清原文件 / full quality: [boxing-arena-trailer.mp4](boxing-arena-trailer.mp4)
 
 **How it plays / 实际玩法演示：**
 
