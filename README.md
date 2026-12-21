@@ -1,5 +1,21 @@
 # 拳王争霸赛 · 开场动画系统
 
+> **Boxing Arena** — 现场派对拳击对决游戏：手机选手拍照，大荧幕上 9 秒搞笑拳击开场（人脸换成真人），定格 VS，再宣布胜者。
+> A live party-game boxing intro: contestants' faces on cartoon boxers, a 9-second big-screen opening, VS freeze-frame, then a WINNER reveal.
+
+▶ **Trailer（10 秒，有声音）/ 预告片**：[boxing-arena-trailer.mp4](boxing-arena-trailer.mp4)（点开后点 View raw / 下载即可播放；由 Gemini 制作）
+
+**How it plays / 实际玩法演示：**
+
+![Boxing Arena 玩法演示 / How it plays](boxing-arena-demo.gif)
+
+1. 手机（主持人页）选比赛、上传选手照片 / Pick the match and add fighter photos on the host phone
+2. 选左边红方、右边蓝方，点「开始对决」/ Choose left (red) and right (blue), tap Start
+3. 大荧幕播放 9 秒开场并定格在 VS / The big screen plays the 9-second intro and freezes on VS
+4. 点赢的那一位，大荧幕宣布 WINNER / Tap the winner — the screen announces WINNER
+
+> 演示里的选手脸是程序自带的卡通占位头像；真人照片会自动抠出头像。The faces in the demo are built-in cartoon placeholders; real photos are cut out automatically.
+
 两个网页：
 - **/stage**：电脑接 HDMI 大荧幕，全屏播放 9 秒开场动画，停在 VS 画面。
 - **/host**：主持人的手机。选比赛、拍照/上传选手照片、选左右、按开始。
