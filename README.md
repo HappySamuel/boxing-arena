@@ -62,3 +62,14 @@ https://github.com/user-attachments/assets/ed532505-c5cc-4558-acc2-a8faac8faa2d
 
 ## 宣布胜者
 VS 定格后，主持人在手机页「🏆 宣布胜者」点其中一位：大荧幕出现「WINNER」+ 该选手的大头像、皇冠、彩带和欢呼音效，并保留本场标题。想重来可点「重播」，想回待机点「回待机」。
+
+## 授权 / License
+本项目以 **GNU AGPL-3.0**（`AGPL-3.0-only`）授权，见 [LICENSE](LICENSE)。This project is licensed under the GNU Affero General Public License v3.0.
+
+选择 AGPL 是因为内置的抠图库 [@imgly/background-removal](https://github.com/imgly/background-removal-js)（`public/vendor/background-removal.mjs`）本身就是 AGPL-3.0。如果你修改本项目并让他人通过网络使用，需要同样公开你的源码。
+
+第三方组件 / Third-party：
+- @imgly/background-removal 1.4.5 — AGPL-3.0（抠图模型由其 CDN 在浏览器端下载）
+- onnxruntime-web, lodash, ndarray, zod — MIT（已打包在 `public/vendor/background-removal.mjs` 内）
+- Anton 字体 — SIL OFL 1.1（`public/fonts/Anton-OFL.txt`）
+- 试玩/演示里的音效由浏览器实时合成；场地、人物与 WINNER 画面为原创绘制代码；trailer 视频由 Gemini 生成。
